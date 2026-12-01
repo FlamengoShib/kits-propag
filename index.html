@@ -158,6 +158,42 @@ details.add[open]>summary .plus{transform:rotate(45deg)}
 .live{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 .live.on{background:var(--ok)}
 .loading{color:var(--muted);text-align:center;padding:30px}
+.alunos-btn{width:100%;justify-content:space-between;font-size:12px;padding:8px 10px;background:var(--surface)}
+.alunos-btn .lbl{display:flex;align-items:center;gap:8px;min-width:0}
+.alunos-btn .cta{color:var(--accent)}
+.mini{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.mini span{display:block;height:100%;background:var(--ok)}
+.alunos{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.alunos-actions{display:flex;gap:6px;flex-wrap:wrap}
+.alunos-actions button{font-size:12px;padding:7px 9px}
+.alunos-add{display:flex;gap:6px}
+.alunos-add input{flex:1;min-width:0;font:500 13px var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.alunos-add button{font-size:12px;padding:7px 10px}
+.aluno-list{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.aluno{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--line)}
+.aluno input[type="checkbox"]{width:18px;height:18px;flex:none;accent-color:var(--ok);cursor:pointer}
+.aluno label{flex:1;min-width:0;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.aluno label small{display:block;font-size:11px;color:var(--ok)}
+.aluno .x{border:0;background:transparent;color:var(--muted);padding:4px 6px;font-size:12px}
+.aluno .x:hover{color:var(--bad)}
+.aluno .x.armed{background:var(--bad);color:#fff}
+.hint-sm{margin:0;font-size:12px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,15,25,.55);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-box{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal-head{padding:18px 18px 10px;display:flex;flex-direction:column;gap:6px}
+.modal-head h2{font-size:19px}
+.modal-head p{margin:0;color:var(--muted);font-size:13px}
+.modal-tools{display:flex;gap:12px;font-size:12px}
+.modal-tools button{border:0;background:transparent;color:var(--accent);padding:0;font-size:12px}
+.modal-list{overflow:auto;padding:0 18px;flex:1;min-height:0}
+.pdf-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.pdf-row input[type="checkbox"]{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.pdf-row input[type="text"]{flex:1;min-width:0;font:500 13px var(--f-body);color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 7px}
+.pdf-row input[type="text"]:hover,.pdf-row input[type="text"]:focus{border-color:var(--line);background:var(--surface-2)}
+.pdf-row.off input[type="text"]{color:var(--muted);text-decoration:line-through}
+.pdf-row .ja{font-size:11px;color:var(--muted);white-space:nowrap}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 footer{color:var(--muted);font-size:12px;text-align:center}
 @media (max-width:720px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.brand h1{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -167,7 +203,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
 <div class="wrap" id="app">
   <header class="top">
     <div class="brand">
-      <small>Controle de materiais · <span class="ver">Versão 3.1</span></small>
+      <small>Controle de materiais · <span class="ver">Versão 4.0</span></small>
       <h1>Entrega de Kits PROPAG</h1>
       <p id="today-line">Turmas em ordem de prioridade pela data de início.</p>
       <div class="who"><i class="live" id="live" title="Conexão em tempo real"></i><span id="who-txt">Conectando ao banco de dados…</span></div>
@@ -233,8 +269,23 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     <div class="done-body"><div class="grid" id="done-grid"></div></div>
   </details>
 
-  <footer>Versão 3.1 (25/11/2026): dados salvos no banco de dados e sincronizados entre aparelhos em tempo real.</footer>
+  <footer>Versão 4.0 (01/12/2026): lista de alunos por turma, com importação de PDF e marcação de quem recebeu o kit.</footer>
 </div>
+<div class="modal" id="pdf-modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+    <div class="modal-head">
+      <h2 id="pdf-title">Confirme os alunos encontrados</h2>
+      <p id="pdf-sub"></p>
+      <div class="modal-tools"><button type="button" id="pdf-all">Marcar todos</button><button type="button" id="pdf-none">Desmarcar todos</button></div>
+    </div>
+    <div class="modal-list" id="pdf-list"></div>
+    <div class="modal-actions">
+      <button type="button" id="pdf-cancel">Cancelar</button>
+      <button type="button" class="primary" id="pdf-save">Salvar alunos</button>
+    </div>
+  </div>
+</div>
+<input id="file-pdf" type="file" accept="application/pdf,.pdf" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -254,7 +305,7 @@ function load(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let turmas=[], canal=null, filtro={q:"",curso:"",turno:"",st:""};
+let turmas=[], alunos=[], canal=null, abertos=new Set(), filtro={q:"",curso:"",turno:"",st:""};
 
 function hoje(){const d=new Date();d.setHours(0,0,0,0);return d}
 function parseISO(s){const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d)}
@@ -276,7 +327,7 @@ let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add(
 function falha(err,acao){console.error(err);toast(`Não foi possível ${acao}. Verifique a internet e tente de novo.`)}
 
 /* ===== Início (sem login) ===== */
-function iniciar(){carregar();assinar()}
+function iniciar(){carregar();carregarAlunos();assinar()}
 
 /* ===== Dados ===== */
 async function carregar(){
@@ -285,16 +336,50 @@ async function carregar(){
   if(error){$("#queue").innerHTML=`<div class="empty">Não foi possível carregar as turmas. Recarregue a página.</div>`;return falha(error,"carregar as turmas")}
   turmas=data;render();
 }
-let recarga;
+async function carregarAlunos(){
+  let todos=[],de=0;
+  for(;;){
+    const {data,error}=await sb.from("alunos").select("*").order("nome").range(de,de+999);
+    if(error) return falha(error,"carregar os alunos");
+    todos=todos.concat(data);if(data.length<1000)break;de+=1000;
+  }
+  alunos=todos;render();
+}
+const alunosDe=id=>alunos.filter(a=>a.turma_id===id);
+let recarga,recargaA;
 function assinar(){
   if(canal) return;
   canal=sb.channel("turmas-live")
     .on("postgres_changes",{event:"*",schema:"public",table:"turmas"},()=>{clearTimeout(recarga);recarga=setTimeout(carregar,300)})
+    .on("postgres_changes",{event:"*",schema:"public",table:"alunos"},()=>{clearTimeout(recargaA);recargaA=setTimeout(carregarAlunos,400)})
     .subscribe(st=>{$("#live").classList.toggle("on",st==="SUBSCRIBED");$("#live").title=st==="SUBSCRIBED"?"Atualizando em tempo real":"Sem conexão em tempo real"});
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){carregar();carregarAlunos()}});
 
 /* ===== Interface ===== */
+function alunosHTML(t){
+  const lista=alunosDe(t.id),n=lista.length,r=lista.filter(a=>a.recebido).length,aberto=abertos.has(t.id);
+  const btn=`<button type="button" class="alunos-btn" data-alunos="${t.id}" aria-expanded="${aberto}">
+    <span class="lbl">Alunos${n?` · ${r} de ${n} receberam`:""}</span><span class="cta">${aberto?"Fechar lista":n?"Ver lista":"Adicionar alunos"}</span></button>`;
+  const barra=n?`<div class="mini" aria-hidden="true"><span style="width:${r/n*100}%"></span></div>`:"";
+  if(!aberto) return btn+barra;
+  const itens=lista.map(a=>`<li class="aluno">
+      <input type="checkbox" id="al_${a.id}" data-aluno="${a.id}" ${a.recebido?"checked":""}>
+      <label for="al_${a.id}">${esc(a.nome)}${a.recebido&&a.recebido_em?`<small>Recebeu em ${fmtCurta.format(new Date(a.recebido_em))}</small>`:""}</label>
+      <button type="button" class="x" data-del-aluno="${a.id}" aria-label="Remover ${esc(a.nome)}">Remover</button></li>`).join("");
+  return `${btn}${barra}<div class="alunos">
+    <div class="alunos-actions">
+      <button type="button" data-pdf="${t.id}">Importar PDF</button>
+      ${n&&r<n?`<button type="button" data-todos="${t.id}">Marcar todos como recebido</button>`:""}
+    </div>
+    <form class="alunos-add" data-add-aluno="${t.id}" novalidate>
+      <input id="aa_${t.id}" placeholder="Nome do aluno" aria-label="Nome do aluno" autocomplete="off">
+      <button type="submit">Adicionar</button>
+    </form>
+    ${n?`<ul class="aluno-list">${itens}</ul>`:`<p class="hint-sm">Nenhum aluno ainda. Importe o PDF com a lista da turma ou digite os nomes acima.</p>`}
+  </div>`;
+}
+
 function cardHTML(t,prio){
   const st=t.status||"pendente", key=t.id;
   const radios=Object.entries(STATUS).map(([v,l])=>`
@@ -310,6 +395,7 @@ function cardHTML(t,prio){
     <div class="meta"><span class="tag mono">${esc(t.grupo)}</span>${t.turno?`<span class="tag">${esc(t.turno)}</span>`:""}<span class="tag">Início ${parseISO(t.inicio).toLocaleDateString("pt-BR")}</span></div>
     <div class="status" role="radiogroup" aria-label="Status do kit">${radios}</div>
     ${nota}${stamp}
+    ${alunosHTML(t)}
   </article>`;
 }
 function passa(t){
@@ -345,7 +431,7 @@ function render(){
   $("#lista-cursos").innerHTML=cursos.map(x=>`<option value="${esc(x)}">`).join("");
   const sel=$("#f-curso"),cur=sel.value;
   sel.innerHTML=`<option value="">Todos os cursos</option>`+cursos.map(x=>`<option ${x===cur?"selected":""}>${esc(x)}</option>`).join("");
-  if(ativoId&&ativoId.startsWith("nt_")){const el=document.getElementById(ativoId);if(el){el.focus();try{el.setSelectionRange(selS,selE)}catch(_){}}}
+  if(ativoId&&/^(nt_|aa_)/.test(ativoId)){const el=document.getElementById(ativoId);if(el){el.focus();try{el.setSelectionRange(selS,selE)}catch(_){}}}
 }
 
 /* ===== Ações ===== */
@@ -407,8 +493,197 @@ document.addEventListener("click",async e=>{
   const t=turmas.find(x=>x.id===id);
   const {error}=await sb.from("turmas").delete().eq("id",id);
   if(error) return falha(error,"remover a turma");
-  turmas=turmas.filter(x=>x.id!==id);render();
+  turmas=turmas.filter(x=>x.id!==id);alunos=alunos.filter(a=>a.turma_id!==id);render();
   if(t)toast(`${t.curso} ${t.grupo} removida`);
+});
+
+/* ===== Leitura de nomes em PDF ===== */
+const PDFJS_URL="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function loadPDFJS(){return window.pdfjsLib?Promise.resolve():new Promise((ok,err)=>{const s=document.createElement("script");s.src=PDFJS_URL;
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;ok()};s.onerror=err;document.head.appendChild(s)})}
+const semAcento=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const PALAVRAS_FORA=/\b(nome|nomes|aluno|alunos|aluna|curso|turma|turno|pagina|total|professor|professora|assinatura|data|emitido|emissao|relacao|lista|presenca|matricula|matriculados|matriculado|cpf|rg|inicio|termino|coordenacao|coordenador|frequencia|diario|classe|unidade|senac|senai|sesc|escola|instituto|telefone|email|e-mail|situacao|ativo|ativa|cancelado|trancado|observacao|obs|periodo|semestre|modulo|disciplina|docente|horario|manha|tarde|noite|tecnico|tecnica|curso|serie|ano|sala|codigo|status)\b/;
+const CONECTORES=new Set(["da","de","do","das","dos","e","del","di","du","van","von"]);
+function capitalizar(n){
+  return n.toLowerCase().split(" ").map((w,i)=>i>0&&CONECTORES.has(w)?w:w.replace(/(^|['’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(" ");
+}
+function limparNome(t){
+  let s=String(t).replace(/\s+/g," ").trim();
+  s=s.replace(/^\(?\d{1,4}\s*[\)\-–—.:º°ª]?\s*/,"");          // numeração inicial
+  s=s.replace(/\b\d[\d.\-\/]*\b/g," ");                         // matrícula, CPF, datas
+  s=s.replace(/[_|•·*]+/g," ").replace(/\s+/g," ").trim();
+  s=s.replace(/^[\-–—.:,;]+|[\-–—.:,;]+$/g,"").trim();
+  return s;
+}
+function pareceNome(s){
+  if(s.length<5||s.length>80) return false;
+  if(!/^[\p{L}][\p{L}'’ .\-]*$/u.test(s)) return false;
+  const palavras=s.split(" ").filter(Boolean);
+  if(palavras.length<2||palavras.length>8) return false;
+  if(palavras.filter(w=>w.replace(/[^\p{L}]/gu,"").length>=2).length<2) return false;
+  if(PALAVRAS_FORA.test(semAcento(s))) return false;
+  return true;
+}
+async function lerLinhasPDF(buf){
+  await loadPDFJS();
+  const pdf=await window.pdfjsLib.getDocument({data:buf}).promise;
+  const paginas=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);const tc=await page.getTextContent();
+    const itens=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10,t:i.str}));
+    itens.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const linhas=[];
+    for(const it of itens){
+      const l=linhas.find(l=>Math.abs(l.y-it.y)<=Math.max(2.5,it.h*0.35));
+      if(l) l.itens.push(it); else linhas.push({y:it.y,itens:[it]});
+    }
+    for(const l of linhas){
+      l.itens.sort((a,b)=>a.x-b.x);
+      const segs=[];
+      for(const it of l.itens){
+        const ult=segs[segs.length-1];
+        const gap=ult?it.x-(ult.x2):Infinity;
+        if(ult&&gap<it.h*1.2){ult.t+=(gap>it.h*0.15&&!/\s$/.test(ult.t)?" ":"")+it.t;ult.x2=it.x+it.w}
+        else segs.push({x:it.x,x2:it.x+it.w,t:it.t});
+      }
+      l.segs=segs.map(s=>({x:s.x,x2:s.x2,t:s.t.replace(/\s+/g," ").trim()})).filter(s=>s.t);
+    }
+    linhas.sort((a,b)=>b.y-a.y);
+    paginas.push(linhas);
+  }
+  return paginas;
+}
+function extrairNomes(paginas){
+  const nomes=[],vistos=new Set();
+  const add=n=>{const c=capitalizar(n);const k=semAcento(c);if(!vistos.has(k)){vistos.add(k);nomes.push(c)}};
+  let totalTexto=0;
+  for(const linhas of paginas){
+    // procura o cabeçalho da coluna de nomes nesta página
+    let col=null;
+    for(const l of linhas){
+      const i=l.segs.findIndex(s=>/^(nome|nome do\(?a?\)? alun[oa]\(?a?\)?|nome do aluno|nome completo|alun[oa]\(?a?\)?|nome civil|estudante)s?$/.test(semAcento(s.t).replace(/[:]/g,"").trim()));
+      if(i>=0){const s=l.segs[i],prox=l.segs[i+1];col={y:l.y,x0:s.x-8,x1:prox?prox.x-4:Infinity};break}
+    }
+    for(const l of linhas){
+      totalTexto+=l.segs.length;
+      let cand=[];
+      if(col&&l.y<col.y){
+        const dentro=l.segs.filter(s=>s.x>=col.x0-2&&s.x<col.x1);
+        if(dentro.length) cand=[dentro.map(s=>s.t).join(" ")];
+      }
+      if(!cand.length) cand=l.segs.length>1?[...l.segs.map(s=>s.t),l.segs.map(s=>s.t).join(" ")]:[l.segs[0]?.t||""];
+      const bons=cand.map(limparNome).filter(pareceNome).sort((a,b)=>b.length-a.length);
+      if(bons.length) add(bons[0]);
+    }
+  }
+  return {nomes,semTexto:totalTexto===0};
+}
+
+/* ===== Alunos ===== */
+async function sincronizarStatus(turmaId){
+  const lista=alunosDe(turmaId),n=lista.length;if(!n)return;
+  const r=lista.filter(a=>a.recebido).length;
+  const novo=r===n?"entregue":r>0?"parcial":"pendente";
+  const t=turmas.find(x=>x.id===turmaId);
+  if(t&&t.status!==novo) await setStatus(turmaId,novo);
+}
+async function marcarAluno(id,valor){
+  const a=alunos.find(x=>x.id===id);if(!a)return;
+  const antes={...a};
+  Object.assign(a,{recebido:valor,recebido_em:valor?new Date().toISOString():null});render();
+  const {error}=await sb.from("alunos").update({recebido:a.recebido,recebido_em:a.recebido_em}).eq("id",id);
+  if(error){Object.assign(a,antes);render();return falha(error,"salvar o recebimento")}
+  sincronizarStatus(a.turma_id);
+}
+async function marcarTodos(turmaId){
+  const agora=new Date().toISOString();
+  const {error}=await sb.from("alunos").update({recebido:true,recebido_em:agora}).eq("turma_id",turmaId).eq("recebido",false);
+  if(error) return falha(error,"marcar os alunos");
+  alunosDe(turmaId).forEach(a=>{if(!a.recebido){a.recebido=true;a.recebido_em=agora}});render();
+  sincronizarStatus(turmaId);
+}
+async function salvarAlunos(turmaId,nomes){
+  const ja=new Set(alunosDe(turmaId).map(a=>semAcento(a.nome)));
+  const novos=[...new Map(nomes.map(n=>[semAcento(n),n])).entries()].filter(([k])=>!ja.has(k)).map(([,n])=>({turma_id:turmaId,nome:n}));
+  if(!novos.length) return 0;
+  const {data,error}=await sb.from("alunos").upsert(novos,{onConflict:"turma_id,nome",ignoreDuplicates:true}).select();
+  if(error) throw error;
+  alunos=alunos.concat(data.filter(d=>!alunos.some(a=>a.id===d.id)));
+  render();sincronizarStatus(turmaId);
+  return data.length;
+}
+document.addEventListener("change",e=>{const el=e.target;if(el.matches("input[data-aluno]"))marcarAluno(el.dataset.aluno,el.checked)});
+document.addEventListener("submit",async e=>{
+  const f=e.target.closest("form[data-add-aluno]");if(!f)return;
+  e.preventDefault();
+  const id=f.dataset.addAluno,inp=f.querySelector("input"),nome=inp.value.trim().replace(/\s+/g," ");
+  if(nome.length<2){toast("Digite o nome do aluno.");inp.focus();return}
+  if(alunosDe(id).some(a=>semAcento(a.nome)===semAcento(nome))){toast(`${nome} já está na lista.`);return}
+  try{await salvarAlunos(id,[nome]);const el=document.getElementById("aa_"+id);if(el){el.value="";el.focus()}toast(`${nome} adicionado(a)`)}
+  catch(err){falha(err,"adicionar o aluno")}
+});
+let armAluno=null,armAlunoT;
+document.addEventListener("click",async e=>{
+  const ab=e.target.closest("[data-alunos]");
+  if(ab){const id=ab.dataset.alunos;abertos.has(id)?abertos.delete(id):abertos.add(id);render();
+    if(abertos.has(id)&&!alunosDe(id).length){const el=document.getElementById("aa_"+id);if(el)el.focus()}return}
+  const td=e.target.closest("[data-todos]");if(td){marcarTodos(td.dataset.todos);return}
+  const pb=e.target.closest("[data-pdf]");if(pb){pdfTurma=pb.dataset.pdf;$("#file-pdf").click();return}
+  const dx=e.target.closest("[data-del-aluno]");
+  if(dx){
+    const id=dx.dataset.delAluno;
+    if(armAluno!==id){armAluno=id;dx.classList.add("armed");dx.textContent="Confirmar";clearTimeout(armAlunoT);
+      armAlunoT=setTimeout(()=>{armAluno=null;dx.classList.remove("armed");dx.textContent="Remover"},4000);return}
+    armAluno=null;clearTimeout(armAlunoT);
+    const a=alunos.find(x=>x.id===id);
+    const {error}=await sb.from("alunos").delete().eq("id",id);
+    if(error) return falha(error,"remover o aluno");
+    alunos=alunos.filter(x=>x.id!==id);render();if(a){toast(`${a.nome} removido(a) da lista`);sincronizarStatus(a.turma_id)}
+  }
+});
+
+/* importação de PDF com revisão */
+let pdfTurma=null;
+function abrirRevisao(turmaId,nomes,arquivo){
+  const t=turmas.find(x=>x.id===turmaId);
+  const ja=new Set(alunosDe(turmaId).map(a=>semAcento(a.nome)));
+  const novos=nomes.filter(n=>!ja.has(semAcento(n))).length;
+  $("#pdf-sub").textContent=`${t?t.curso+" "+t.grupo+" · ":""}${nomes.length} nome${nomes.length===1?"":"s"} encontrado${nomes.length===1?"":"s"} em "${arquivo}". Desmarque o que não for aluno e corrija os nomes se precisar.`;
+  $("#pdf-list").innerHTML=nomes.map((n,i)=>{const repetido=ja.has(semAcento(n));
+    return `<div class="pdf-row${repetido?" off":""}"><input type="checkbox" id="pc_${i}" aria-label="Incluir ${esc(n)}" ${repetido?"disabled":"checked"}>
+      <input type="text" id="pn_${i}" value="${esc(n)}" aria-label="Nome do aluno" ${repetido?"disabled":""}>${repetido?`<span class="ja">já na lista</span>`:""}</div>`}).join("");
+  atualizarBotaoSalvar();
+  $("#pdf-modal").hidden=false;setTimeout(()=>$("#pdf-save").focus(),30);
+  if(!novos) toast("Todos esses nomes já estão na lista desta turma.");
+}
+function atualizarBotaoSalvar(){
+  const n=[...document.querySelectorAll('#pdf-list input[type="checkbox"]:checked:not(:disabled)')].length;
+  $("#pdf-save").textContent=n?`Salvar ${n} aluno${n===1?"":"s"}`:"Nenhum aluno selecionado";$("#pdf-save").disabled=!n;
+}
+function fecharRevisao(){$("#pdf-modal").hidden=true;$("#pdf-list").innerHTML="";pdfTurma=null}
+$("#pdf-list").addEventListener("change",e=>{if(e.target.type==="checkbox"){e.target.closest(".pdf-row").classList.toggle("off",!e.target.checked);atualizarBotaoSalvar()}});
+$("#pdf-all").addEventListener("click",()=>{document.querySelectorAll('#pdf-list input[type="checkbox"]:not(:disabled)').forEach(c=>{c.checked=true;c.closest(".pdf-row").classList.remove("off")});atualizarBotaoSalvar()});
+$("#pdf-none").addEventListener("click",()=>{document.querySelectorAll('#pdf-list input[type="checkbox"]:not(:disabled)').forEach(c=>{c.checked=false;c.closest(".pdf-row").classList.add("off")});atualizarBotaoSalvar()});
+$("#pdf-cancel").addEventListener("click",fecharRevisao);
+$("#pdf-modal").addEventListener("click",e=>{if(e.target.id==="pdf-modal")fecharRevisao()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pdf-modal").hidden)fecharRevisao()});
+$("#pdf-save").addEventListener("click",async()=>{
+  const nomes=[...document.querySelectorAll("#pdf-list .pdf-row")].filter(r=>{const c=r.querySelector('input[type="checkbox"]');return c.checked&&!c.disabled})
+    .map(r=>r.querySelector('input[type="text"]').value.trim().replace(/\s+/g," ")).filter(n=>n.length>=2);
+  const id=pdfTurma,btn=$("#pdf-save");btn.disabled=true;btn.textContent="Salvando…";
+  try{const n=await salvarAlunos(id,nomes);abertos.add(id);fecharRevisao();render();toast(`${n} aluno${n===1?"":"s"} adicionado${n===1?"":"s"} à lista`)}
+  catch(err){btn.disabled=false;atualizarBotaoSalvar();falha(err,"salvar os alunos")}
+});
+$("#file-pdf").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!pdfTurma)return;
+  toast("Lendo o PDF…");
+  try{
+    const {nomes,semTexto}=extrairNomes(await lerLinhasPDF(await f.arrayBuffer()));
+    if(semTexto){toast("Este PDF é uma imagem escaneada e não tem texto para ler. Digite os nomes na lista da turma.");return}
+    if(!nomes.length){toast("Não encontrei nomes de alunos neste PDF. Digite os nomes na lista da turma.");return}
+    abrirRevisao(pdfTurma,nomes,f.name);
+  }catch(err){console.error(err);toast(/password/i.test(err&&err.name||"")?"Este PDF tem senha. Tire a senha e tente de novo.":"Não foi possível ler este PDF. Verifique o arquivo e a internet.")}
 });
 
 /* tema */
@@ -421,7 +696,7 @@ $("#btn-theme").addEventListener("click",()=>{
 
 /* backup em arquivo */
 $("#btn-export").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"propag-kits",versao:3,exportadoEm:new Date().toISOString(),turmas},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"propag-kits",versao:4,exportadoEm:new Date().toISOString(),turmas,alunos},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`kits-propag-${new Date().toISOString().slice(0,10)}.json`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup baixado");
 });
