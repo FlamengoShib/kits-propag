@@ -192,6 +192,8 @@ details.add[open]>summary .plus{transform:rotate(45deg)}
 .pdf-row input[type="text"]{flex:1;min-width:0;font:500 13px var(--f-body);color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 7px}
 .pdf-row input[type="text"]:hover,.pdf-row input[type="text"]:focus{border-color:var(--line);background:var(--surface-2)}
 .pdf-row.off input[type="text"]{color:var(--muted);text-decoration:line-through}
+.pdf-aviso{margin:0;font-size:13px;font-weight:600;color:var(--bad);background:var(--bad-bg);border:1px solid var(--bad-line);border-radius:8px;padding:8px 10px}
+.pdf-ok{margin:0;font-size:12px;color:var(--ok);font-weight:600}
 .pdf-row .ja{font-size:11px;color:var(--muted);white-space:nowrap}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 footer{color:var(--muted);font-size:12px;text-align:center}
@@ -203,7 +205,7 @@ footer{color:var(--muted);font-size:12px;text-align:center}
 <div class="wrap" id="app">
   <header class="top">
     <div class="brand">
-      <small>Controle de materiais · <span class="ver">Versão 4.0</span></small>
+      <small>Controle de materiais · <span class="ver">Versão 4.1</span></small>
       <h1>Entrega de Kits PROPAG</h1>
       <p id="today-line">Turmas em ordem de prioridade pela data de início.</p>
       <div class="who"><i class="live" id="live" title="Conexão em tempo real"></i><span id="who-txt">Conectando ao banco de dados…</span></div>
@@ -269,13 +271,14 @@ footer{color:var(--muted);font-size:12px;text-align:center}
     <div class="done-body"><div class="grid" id="done-grid"></div></div>
   </details>
 
-  <footer>Versão 4.0 (01/12/2026): lista de alunos por turma, com importação de PDF e marcação de quem recebeu o kit.</footer>
+  <footer>Versão 4.1 (03/12/2026): leitura do PDF de Controle de Entrega de Material só com os nomes dos alunos, e aviso de turma diferente.</footer>
 </div>
 <div class="modal" id="pdf-modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
     <div class="modal-head">
       <h2 id="pdf-title">Confirme os alunos encontrados</h2>
       <p id="pdf-sub"></p>
+      <p id="pdf-info" hidden></p>
       <div class="modal-tools"><button type="button" id="pdf-all">Marcar todos</button><button type="button" id="pdf-none">Desmarcar todos</button></div>
     </div>
     <div class="modal-list" id="pdf-list"></div>
@@ -503,8 +506,8 @@ const PDFJS_WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.w
 function loadPDFJS(){return window.pdfjsLib?Promise.resolve():new Promise((ok,err)=>{const s=document.createElement("script");s.src=PDFJS_URL;
   s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;ok()};s.onerror=err;document.head.appendChild(s)})}
 const semAcento=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-const PALAVRAS_FORA=/\b(nome|nomes|aluno|alunos|aluna|curso|turma|turno|pagina|total|professor|professora|assinatura|data|emitido|emissao|relacao|lista|presenca|matricula|matriculados|matriculado|cpf|rg|inicio|termino|coordenacao|coordenador|frequencia|diario|classe|unidade|senac|senai|sesc|escola|instituto|telefone|email|e-mail|situacao|ativo|ativa|cancelado|trancado|observacao|obs|periodo|semestre|modulo|disciplina|docente|horario|manha|tarde|noite|tecnico|tecnica|curso|serie|ano|sala|codigo|status)\b/;
-const CONECTORES=new Set(["da","de","do","das","dos","e","del","di","du","van","von"]);
+const PALAVRAS_FORA=/\b(nome|nomes|aluno|alunos|aluna|curso|turma|turno|pagina|total|professor|professora|assinatura|data|emitido|emissao|relacao|lista|presenca|matricula|matriculados|matriculado|cpf|rg|inicio|termino|coordenacao|coordenador|frequencia|diario|classe|unidade|senac|senai|sesc|escola|instituto|telefone|email|e-mail|situacao|ativo|ativa|cancelado|trancado|observacao|obs|periodo|semestre|modulo|disciplina|docente|horario|manha|tarde|noite|tecnico|tecnica|curso|serie|ano|sala|codigo|status|cliente|clientes|inscritos|inscrito|participantes|material|execucao|controle|entrega|grupo|regional|administracao|tecnologia|recebi)\b/;
+const CONECTORES=new Set(["da","de","do","das","dos","e","em","del","di","du","van","von"]);
 function capitalizar(n){
   return n.toLowerCase().split(" ").map((w,i)=>i>0&&CONECTORES.has(w)?w:w.replace(/(^|['’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(" ");
 }
@@ -554,19 +557,38 @@ async function lerLinhasPDF(buf){
   }
   return paginas;
 }
+function infoDoPDF(paginas){
+  // Cabeçalho do tipo "2026.2 P12559 - TÉCNICO EM ENFERMAGEM"
+  for(const linhas of paginas) for(const l of linhas){
+    const t=l.segs.map(s=>s.t).join(" ");
+    const m=t.match(/(\d{4}\.\d+)\s*P\d*\s*[-–]\s*(T[ÉE]CNIC[OA]\s+EM\s+[^\d|]+)/i);
+    if(m) return {grupo:m[1],curso:capitalizar(m[2].trim())};
+  }
+  return null;
+}
 function extrairNomes(paginas){
   const nomes=[],vistos=new Set();
   const add=n=>{const c=capitalizar(n);const k=semAcento(c);if(!vistos.has(k)){vistos.add(k);nomes.push(c)}};
   let totalTexto=0;
+  for(const linhas of paginas) for(const l of linhas) totalTexto+=l.segs.length;
+  // 1) Linhas numeradas: "7 | NOME DO ALUNO | ..." -> pega só o nome logo depois do número
+  const numeradas=[];
+  for(const linhas of paginas) for(const l of linhas){
+    if(l.segs.length<2||!/^\d{1,4}[.)º°\-]?$/.test(l.segs[0].t)) continue;
+    const bruto=l.segs[1].t;
+    if(/\d/.test(bruto)) continue;
+    const n=limparNome(bruto);
+    if(pareceNome(n)) numeradas.push(n);
+  }
+  if(numeradas.length>=3){numeradas.forEach(add);return {nomes,semTexto:false,info:infoDoPDF(paginas)}}
+  // 2) Coluna com cabeçalho de nome
   for(const linhas of paginas){
-    // procura o cabeçalho da coluna de nomes nesta página
     let col=null;
     for(const l of linhas){
-      const i=l.segs.findIndex(s=>/^(nome|nome do\(?a?\)? alun[oa]\(?a?\)?|nome do aluno|nome completo|alun[oa]\(?a?\)?|nome civil|estudante)s?$/.test(semAcento(s.t).replace(/[:]/g,"").trim()));
+      const i=l.segs.findIndex(s=>/^(nome|nome do\(?a?\)? alun[oa]\(?a?\)?|nome do aluno|nome completo|alun[oa]\(?a?\)?|nome civil|estudante|cliente|participante|inscrito)s?$/.test(semAcento(s.t).replace(/[:]/g,"").trim()));
       if(i>=0){const s=l.segs[i],prox=l.segs[i+1];col={y:l.y,x0:s.x-8,x1:prox?prox.x-4:Infinity};break}
     }
     for(const l of linhas){
-      totalTexto+=l.segs.length;
       let cand=[];
       if(col&&l.y<col.y){
         const dentro=l.segs.filter(s=>s.x>=col.x0-2&&s.x<col.x1);
@@ -577,9 +599,8 @@ function extrairNomes(paginas){
       if(bons.length) add(bons[0]);
     }
   }
-  return {nomes,semTexto:totalTexto===0};
+  return {nomes,semTexto:totalTexto===0,info:infoDoPDF(paginas)};
 }
-
 /* ===== Alunos ===== */
 async function sincronizarStatus(turmaId){
   const lista=alunosDe(turmaId),n=lista.length;if(!n)return;
@@ -645,8 +666,17 @@ document.addEventListener("click",async e=>{
 
 /* importação de PDF com revisão */
 let pdfTurma=null;
-function abrirRevisao(turmaId,nomes,arquivo){
+function abrirRevisao(turmaId,nomes,arquivo,info){
   const t=turmas.find(x=>x.id===turmaId);
+  const inf=$("#pdf-info");inf.hidden=true;
+  if(info&&t){
+    const g=x=>String(x).replace(/[^\d.]/g,"");
+    const mesmoCurso=semAcento(info.curso)===semAcento(t.curso), mesmoGrupo=g(info.grupo)===g(t.grupo);
+    inf.className=mesmoCurso&&mesmoGrupo?"pdf-ok":"pdf-aviso";
+    inf.textContent=mesmoCurso&&mesmoGrupo?`O PDF é da turma ${info.curso} ${info.grupo}, igual a este card.`
+      :`Atenção: o PDF é da turma ${info.curso} ${info.grupo}, mas este card é ${t.curso} ${t.grupo}. Confira se escolheu o card certo.`;
+    inf.hidden=false;
+  }
   const ja=new Set(alunosDe(turmaId).map(a=>semAcento(a.nome)));
   const novos=nomes.filter(n=>!ja.has(semAcento(n))).length;
   $("#pdf-sub").textContent=`${t?t.curso+" "+t.grupo+" · ":""}${nomes.length} nome${nomes.length===1?"":"s"} encontrado${nomes.length===1?"":"s"} em "${arquivo}". Desmarque o que não for aluno e corrija os nomes se precisar.`;
@@ -679,10 +709,10 @@ $("#file-pdf").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f||!pdfTurma)return;
   toast("Lendo o PDF…");
   try{
-    const {nomes,semTexto}=extrairNomes(await lerLinhasPDF(await f.arrayBuffer()));
+    const {nomes,semTexto,info}=extrairNomes(await lerLinhasPDF(await f.arrayBuffer()));
     if(semTexto){toast("Este PDF é uma imagem escaneada e não tem texto para ler. Digite os nomes na lista da turma.");return}
     if(!nomes.length){toast("Não encontrei nomes de alunos neste PDF. Digite os nomes na lista da turma.");return}
-    abrirRevisao(pdfTurma,nomes,f.name);
+    abrirRevisao(pdfTurma,nomes,f.name,info);
   }catch(err){console.error(err);toast(/password/i.test(err&&err.name||"")?"Este PDF tem senha. Tire a senha e tente de novo.":"Não foi possível ler este PDF. Verifique o arquivo e a internet.")}
 });
 
