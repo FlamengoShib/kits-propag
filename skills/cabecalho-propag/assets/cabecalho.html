@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{SISTEMA}} {{DESTAQUE}}</title>
+<meta name="theme-color" content="#004C94">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* ===== CABEÇALHO PROPAG: tokens (claro / escuro) ===== */
+:root{
+  --bg:#F1F3F6; --sur:#FFFFFF; --ink:#121925; --ink3:#667085;
+  --azul:#004C94; --laranja:#F7941D;
+  --nav-a:#004C94; --nav-b:#00335F;
+  --disp:"Barlow Semi Condensed","DM Sans",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#081824; --sur:#0E2534; --ink:#E7EFF6; --ink3:#8FA5B8;
+  --azul:#3D8BE0; --laranja:#FFA53A; --nav-a:#0C2B40; --nav-b:#081C2A; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#081824; --sur:#0E2534; --ink:#E7EFF6; --ink3:#8FA5B8;
+  --azul:#3D8BE0; --laranja:#FFA53A; --nav-a:#0C2B40; --nav-b:#081C2A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav-a)}
+:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+.gutter{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* ===== CABEÇALHO PROPAG: faixa azul ===== */
+.topnav{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--nav-a) 0%,var(--nav-b) 100%);color:#fff;border-bottom:1px solid rgba(0,0,0,.12)}
+.topnav::before{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;z-index:0;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.05) 35%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 65%,transparent 100%);
+  transform:translateX(-110%);animation:faixaBrilho 12s cubic-bezier(.45,0,.25,1) 3.4s infinite}
+.topnav-inner{position:relative;z-index:1;max-width:1320px;margin:0 auto;min-height:64px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-logo-wrap{background:#fff;border-radius:9px;padding:5px 8px;display:flex;line-height:0;flex:none;position:relative;overflow:hidden}
+.brand-logo-wrap::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-130%);animation:lgBrilho 12s ease-in-out 3s infinite;pointer-events:none}
+.brand-logo-wrap img{height:32px;width:auto;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand-name{font:700 18px var(--disp);letter-spacing:.4px;color:#fff}
+.brand-name span{font-weight:500;letter-spacing:.2px;color:#FFB04D}
+.brand-sub{font-size:11px;letter-spacing:.2px;color:rgba(255,255,255,.72)}
+.brand-ver{color:rgba(255,255,255,.45)}
+.ver-btn{all:unset;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:1px dotted rgba(255,255,255,.3);transition:color .15s,border-color .15s}
+.ver-btn:hover{color:#FFB04D;border-bottom-color:#FFB04D}
+.ver-btn:focus-visible{outline:2px solid var(--laranja);outline-offset:2px;border-radius:3px}
+.nav-tabs{display:flex;align-self:stretch;margin-block:-10px}
+.nav-tab{display:flex;align-items:center;gap:7px;padding:0 16px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.7);text-decoration:none;border-bottom:2px solid transparent;transition:color .18s ease,background .18s ease,border-color .18s ease}
+.nav-tab svg{width:16px;height:16px}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-tab[aria-current="page"]{color:#fff;border-bottom-color:var(--laranja)}
+.spacer{flex:1}
+.sb-info-chip{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 11px}
+.sb-info-chip b{color:#fff;font-weight:600}
+.live{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);display:inline-block;flex:none}
+.live.on{background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:4px 4px 4px 10px}
+.user-chip b{color:#fff;font-weight:600}
+.user-chip .avatar{width:24px;height:24px;border-radius:50%;background:var(--laranja);color:#1C1203;display:grid;place-items:center;font:700 11px var(--body)}
+.user-chip button{font:600 12px/1 var(--body);display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#fff;padding:6px 10px;border-radius:8px;transition:background .15s,border-color .15s}
+.user-chip button:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+@keyframes faixaBrilho{0%{transform:translateX(-110%)}30%,100%{transform:translateX(280%)}}
+@keyframes lgBrilho{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
+@media (max-width:600px){
+  .gutter{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .topnav-inner{min-height:56px;gap:10px}
+  .brand-logo-wrap img{height:26px}
+  .brand-name{font-size:15px}
+  .nav-tabs{order:3;width:100%;margin:0 0 -10px}
+  .nav-tab{flex:1;justify-content:center;padding:11px 8px}
+  .sb-info-chip{width:100%;justify-content:flex-start}
+  .user-chip{width:100%}
+  .user-chip button.cab-btn1{margin-left:auto}
+  .user-chip .hist-txt{display:none}
+}
+@media (prefers-reduced-motion:reduce){.topnav::before,.brand-logo-wrap::after{animation:none}}
+
+/* ===== Conteúdo de exemplo (remova ao usar) ===== */
+.demo{max-width:1320px;margin:24px auto;color:var(--ink3)}
+</style>
+</head>
+<body>
+
+<!-- ===== CABEÇALHO PROPAG (início) ===== -->
+<header class="topnav">
+  <div class="topnav-inner gutter">
+    <div class="brand">
+      <span class="brand-logo-wrap"><img src="{{LOGO_SRC}}" alt="Senac"></span>
+      <span class="brand-txt"><span class="brand-name">{{SISTEMA}} <span>{{DESTAQUE}}</span></span><span class="brand-sub">{{SUBTITULO}}<span class="brand-ver"> · <button type="button" class="ver-btn" id="btn-versoes" title="Ver o histórico de versões">Versão: {{VERSAO}}</button></span></span></span>
+    </div>
+    <nav class="nav-tabs" aria-label="Seções">
+      <a href="#inicio" class="nav-tab" data-view="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>{{ABA_1}}</a>
+      <a href="#dashboard" class="nav-tab" data-view="dashboard" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg>{{ABA_2}}</a>
+    </nav>
+    <span class="spacer"></span>
+    <div class="sb-info-chip"><i class="live" id="live" title="Conexão"></i><span id="who-txt">{{STATUS}}</span></div>
+    <div class="user-chip"><span class="avatar" id="user-ini" aria-hidden="true"></span><span>Olá, <b id="user-nome"></b></span><button type="button" class="cab-btn1" id="btn-hist" title="Histórico de ações"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="hist-txt">Histórico</span></button><button type="button" id="btn-sair">Sair</button></div>
+  </div>
+</header>
+<!-- ===== CABEÇALHO PROPAG (fim) ===== -->
+
+<main class="demo gutter">Conteúdo da página aqui.</main>
+
+<script>
+/* ===== CABEÇALHO PROPAG: comportamento ===== */
+const Cabecalho={
+  /* Nome completo → "Olá, Primeiro" + iniciais no círculo laranja */
+  usuario(nome){
+    const n=(nome||"").trim();
+    document.getElementById("user-nome").textContent=n.split(" ")[0]||"";
+    document.getElementById("user-ini").textContent=n.split(/\s+/).filter(Boolean).map(p=>p[0]).slice(0,2).join("").toUpperCase();
+  },
+  /* Bolinha verde (conectado) ou cinza, e o texto ao lado */
+  status(texto,online){
+    document.getElementById("who-txt").textContent=texto;
+    document.getElementById("live").classList.toggle("on",!!online);
+  },
+  /* Marca a aba ativa; chama aoTrocar(view) quando muda */
+  abas(aoTrocar){
+    const tabs=[...document.querySelectorAll(".nav-tab")];
+    const ativar=v=>{tabs.forEach(t=>t.setAttribute("aria-current",t.dataset.view===v?"page":"false"));if(aoTrocar)aoTrocar(v)};
+    tabs.forEach(t=>t.addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"","#"+t.dataset.view);ativar(t.dataset.view)}));
+    const h=location.hash.slice(1);if(tabs.some(t=>t.dataset.view===h))ativar(h);
+  }
+};
+/* Exemplo de uso (troque pelos dados reais) */
+Cabecalho.usuario("{{USUARIO_EXEMPLO}}");
+Cabecalho.status("{{STATUS}}",true);
+Cabecalho.abas(v=>console.log("aba:",v));
+document.getElementById("btn-sair").addEventListener("click",()=>alert("Sair"));
+document.getElementById("btn-hist").addEventListener("click",()=>alert("Histórico"));
+document.getElementById("btn-versoes").addEventListener("click",()=>alert("Histórico de versões"));
+</script>
+</body>
+</html>
