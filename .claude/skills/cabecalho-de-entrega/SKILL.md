@@ -1,9 +1,9 @@
 ---
-name: cabecalho-propag
-description: Aplica o cabeçalho padrão do PROPAG Entregas (faixa azul SENAC com logo, nome do sistema com destaque em laranja, subtítulo, versão clicável, abas, indicador de conexão e chip do usuário com Histórico e Sair, com brilho animado e tema claro/escuro) em qualquer arquivo HTML. Use quando o usuário pedir "o cabeçalho do PROPAG", "o mesmo topo/header do app de entregas", "a faixa azul do Senac" ou quiser padronizar o topo de outro sistema SENAC.
+name: cabecalho-de-entrega
+description: Cabeçalho de entrega. Aplica o cabeçalho padrão do PROPAG Entregas (faixa azul SENAC com logo, nome do sistema com destaque em laranja, subtítulo, versão clicável, abas, indicador de conexão e chip do usuário com Histórico e Sair, com brilho animado e tema claro/escuro) em qualquer arquivo HTML. Use quando o usuário pedir "o cabeçalho de entrega", "o cabeçalho do PROPAG", "o mesmo topo/header do app de entregas", "a faixa azul do Senac" ou quiser padronizar o topo de outro sistema SENAC.
 ---
 
-# Cabeçalho PROPAG
+# Cabeçalho de Entrega
 
 Reproduz fielmente o cabeçalho do app PROPAG Entregas em outro arquivo HTML, mudando só textos, abas e ações.
 
